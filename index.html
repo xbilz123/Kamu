@@ -5,114 +5,145 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fireworks</title>
 <style>
-    * { margin:0; padding:0; }
-  body { background:#030512; overflow:hidden; }
-  canvas { display:block; width:100vw; height:100vh; cursor:pointer; }
-  p { position:fixed; bottom:14px; width:100%; text-align:center;
-      color:#ffffff88; font-family:sans-serif; font-size:13px; }
+  *{margin:0;padding:0}
+  body{background:#02040d;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
 <canvas id="c"></canvas>
-<p>klik di mana aja buat nembak kembang api</p>
 <script>
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-let W, H, horizon;
-function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; horizon = H * 0.78; }
-resize(); addEventListener('resize', resize);
+const bg=document.getElementById('bg'), bctx=bg.getContext('2d');
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const R=Math.random;
+let W,H,horizon;
 
-const stars = Array.from({length:250}, () => [Math.random(), Math.random()*0.6]);
-const city = Array.from({length:2200}, () => ({
-  x: Math.random(), y: Math.random()*70,
-  c: ['#ffd28c','#fff0c8','#b4d2ff'][Math.random()*3|0]
-}));
+function drawBG(){
+  W=innerWidth; H=innerHeight; horizon=H*0.76;
+  bg.width=cv.width=W; bg.height=cv.height=H;
 
-let rockets = [], parts = [];
-const COLORS = ['#ffd796','#fff0c8','#ffbe6e','#78ffaa','#ff78c8','#78c8ff','#c88cff'];
+  const sky=bctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,'#01030a'); sky.addColorStop(1,'#0a1832');
+  bctx.fillStyle=sky; bctx.fillRect(0,0,W,horizon);
+  bctx.fillStyle='#050e1e'; bctx.fillRect(0,horizon,W,H-horizon);
 
-function launch(x = W/2 + (Math.random()-0.5)*W*0.5, y = H*0.32) {
-  rockets.push({ x, y: horizon, ty: y, vy: -(H*0.016) });
-}
-function explode(x, y) {
-  for (let i=0;i<550;i++){                       // chrysanthemum emas
-    const a = Math.random()*Math.PI*2, s = Math.sqrt(Math.random())*5.2;
-    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:0.004+Math.random()*0.005,
-                c:COLORS[Math.random()*3|0], g:0.035});
+  bctx.fillStyle='rgba(200,215,255,.8)';
+  for(let i=0;i<300;i++) bctx.fillRect(R()*W,R()*horizon*0.8,1.2,1.2);
+
+  for(let x=0;x<W;){                          // kota
+    const bw=14+R()*34, bh=18+R()*85;
+    bctx.fillStyle='#050b18'; bctx.fillRect(x,horizon-bh,bw,bh);
+    for(let i=0;i<22;i++){
+      if(R()<0.5) continue;
+      const wx=x+R()*bw, wy=horizon-bh+R()*bh;
+      bctx.fillStyle=R()>0.85?'rgba(180,215,255,.9)':'rgba(255,214,150,.9)';
+      bctx.fillRect(wx,wy,1.6,1.6);
+      bctx.fillStyle='rgba(255,205,140,.18)';
+      bctx.fillRect(wx,horizon+8+R()*50,1.6,5);
+    }
+    x+=bw+2;
   }
-  for (let s=0;s<12;s++){                        // satellites warna-warni
-    const a=Math.random()*Math.PI*2, r=50+Math.random()*130;
-    const cx=x+Math.cos(a)*r, cy=y+Math.sin(a)*r, col=COLORS[3+(Math.random()*4|0)];
-    for (let i=0;i<60;i++){
-      const aa=Math.random()*Math.PI*2, sp=Math.sqrt(Math.random())*2.2;
-      parts.push({x:cx,y:cy,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:1,
-                  decay:0.01+Math.random()*0.01,c:col,g:0.02,delay:10+Math.random()*30});
+
+  [0.16,0.84].forEach(fx=>{                   // jembatan
+    const tx=fx*W, top=horizon-Math.min(H*0.24,190);
+    bctx.strokeStyle='rgba(130,165,215,.5)'; bctx.lineWidth=1;
+    for(let i=-14;i<=14;i++){
+      const ex=tx+i*(W*0.021);
+      bctx.beginPath(); bctx.moveTo(tx,top);
+      bctx.quadraticCurveTo((tx+ex)/2,(top+horizon)/2+16,ex,horizon-6);
+      bctx.stroke();
+    }
+    bctx.strokeStyle='rgba(190,215,250,.95)'; bctx.lineWidth=3;
+    bctx.beginPath();
+    bctx.moveTo(tx-5,horizon); bctx.lineTo(tx-5,top);
+    bctx.moveTo(tx+5,horizon); bctx.lineTo(tx+5,top);
+    bctx.stroke();
+    bctx.fillStyle='#ff5555';
+    bctx.beginPath(); bctx.arc(tx,top-5,3.5,0,7); bctx.fill();
+  });
+
+  bctx.strokeStyle='rgba(205,225,255,.9)'; bctx.lineWidth=2;
+  bctx.beginPath(); bctx.moveTo(0,horizon-4); bctx.lineTo(W,horizon-4); bctx.stroke();
+  for(let x=0;x<W;x+=26){
+    bctx.fillStyle='rgba(255,224,170,.95)'; bctx.fillRect(x,horizon-9,2,2);
+    bctx.fillStyle='rgba(255,210,150,.15)'; bctx.fillRect(x,horizon+4,2,16);
+  }
+}
+drawBG();
+addEventListener('resize',drawBG);
+
+let rockets=[], parts=[];
+const GOLD=['255,216,150','255,240,205','255,198,120'];
+const SAT=['150,255,190','255,170,220','160,215,255','215,180,255'];
+
+function launch(x,y){ rockets.push({x,sx:x,y:horizon,ty:y,t:0,dur:80}); }
+
+function explode(x,y){
+  const sp=Math.min(W,H)*0.0075;
+  for(let i=0;i<650;i++){                     // ledakan utama emas
+    const a=R()*Math.PI*2, s=sp*(0.82+R()*0.18);
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,
+      decay:0.0022+R()*0.002,c:GOLD[R()*3|0],g:0.018,drag:0.986});
+  }
+  for(let i=0;i<150;i++){                     // willow
+    const a=R()*Math.PI*2, s=sp*(0.55+R()*0.35);
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,
+      decay:0.0014+R()*0.001,c:'255,224,165',g:0.032,drag:0.992});
+  }
+  for(let s=0;s<12;s++){                      // satellites
+    const a=R()*Math.PI*2, r=40+R()*Math.min(W,H)*0.19;
+    const cx=x+Math.cos(a)*r, cy=y+Math.sin(a)*r, col=SAT[R()*4|0];
+    for(let i=0;i<36;i++){
+      const aa=R()*Math.PI*2, ss=(0.75+R()*0.25)*1.5;
+      parts.push({x:cx,y:cy,vx:Math.cos(aa)*ss,vy:Math.sin(aa)*ss,life:1,
+        decay:0.008+R()*0.007,c:col,g:0.012,drag:0.98,delay:12+R()*30});
     }
   }
-  for (let i=0;i<140;i++){                       // willow jatuh pelan
-    const a=Math.random()*Math.PI*2, s=Math.sqrt(Math.random())*4.4;
-    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:0.0025,
-                c:'#ffdcA0',g:0.055});
-  }
-}
-
-function background(){
-  ctx.fillStyle = '#fff';
-  stars.forEach(([x,y]) => ctx.fillRect(x*W, y*H, 1.4, 1.4));
-  city.forEach(p => {
-    ctx.fillStyle = p.c;
-    ctx.fillRect(p.x*W, horizon-p.y, 1.6, 1.6);
-    ctx.globalAlpha = 0.3;
-    ctx.fillRect(p.x*W, horizon+p.y*0.6+14, 1.6, 1.6);   // refleksi air
-    ctx.globalAlpha = 1;
-  });
-  [0.17, 0.83].forEach(fx => {                    // jembatan
-    const tx = fx*W;
-    ctx.strokeStyle = '#5a78aa'; ctx.lineWidth = 1;
-    for (let i=-10;i<=10;i++){
-      ctx.beginPath(); ctx.moveTo(tx, horizon-150);
-      ctx.lineTo(tx+i*32, horizon-8); ctx.stroke();
-    }
-    ctx.strokeStyle = '#a0bee6'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(tx,horizon); ctx.lineTo(tx,horizon-150); ctx.stroke();
-    ctx.fillStyle = '#ff5050';
-    ctx.beginPath(); ctx.arc(tx,horizon-154,4,0,7); ctx.fill();
-  });
-  ctx.strokeStyle = '#c8dcff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0,horizon); ctx.lineTo(W,horizon); ctx.stroke();
 }
 
 function frame(){
-  ctx.fillStyle = 'rgba(3,5,18,0.22)';            // efek trail
+  // pudarkan frame sebelumnya = efek ekor, tanpa gambar ulang background
+  ctx.globalCompositeOperation='destination-out';
+  ctx.fillStyle='rgba(0,0,0,0.20)';
   ctx.fillRect(0,0,W,H);
-  background();
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineWidth=1.2;
 
-  rockets = rockets.filter(r => {
-    r.y += r.vy; r.vy += 0.12;
-    ctx.fillStyle = '#ffe6b0';
-    ctx.fillRect(r.x-1.5, r.y, 3, 14);
-    if (r.y <= r.ty || r.vy >= -1){ explode(r.x, r.y); return false; }
+  rockets=rockets.filter(r=>{
+    r.t++;
+    const p=r.t/r.dur, py=r.y;
+    r.x=r.sx+Math.sin(p*7)*2;
+    r.y=horizon+(r.ty-horizon)*(1-Math.pow(1-p,2.2));
+    ctx.strokeStyle='rgba(255,232,185,.95)';
+    ctx.beginPath(); ctx.moveTo(r.x,py+14); ctx.lineTo(r.x,r.y); ctx.stroke();
+    if(p>=1){ explode(r.x,r.y); return false; }
     return true;
   });
 
-  parts = parts.filter(p => {
-    if (p.delay > 0){ p.delay--; return true; }
-    p.x += p.vx; p.y += p.vy;
-    p.vx *= 0.985; p.vy = p.vy*0.985 + p.g;
-    p.life -= p.decay;
-    if (p.life <= 0) return false;
-    ctx.globalAlpha = Math.max(p.life, 0);
-    ctx.fillStyle = p.c;
-    ctx.fillRect(p.x, p.y, 2.2, 2.2);
-    ctx.globalAlpha = 1;
+  parts=parts.filter(p=>{
+    if(p.delay>0){ p.delay--; return true; }
+    const px=p.x, py=p.y;
+    p.x+=p.vx; p.y+=p.vy;
+    p.vx*=p.drag; p.vy=p.vy*p.drag+p.g;
+    p.life-=p.decay;
+    if(p.life<=0) return false;
+    if(p.life<0.3 && R()>0.6) return true;    // kelap-kelip pas mau mati
+    ctx.strokeStyle=`rgba(${p.c},${Math.min(p.life*1.6,1)})`;
+    ctx.beginPath();
+    ctx.moveTo(px-p.vx*2.4, py-p.vy*2.4);
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
     return true;
   });
 
   requestAnimationFrame(frame);
 }
-frame();
-launch(W/2, H*0.34);
-setInterval(() => launch(), 2600);
-cv.onclick = e => launch(e.clientX, e.clientY);
+requestAnimationFrame(frame);
+
+// langsung nongol, nggak pake klik, ngulang sendiri
+launch(W/2, H*0.36);
+setInterval(()=>launch(W*(0.32+R()*0.36), H*(0.28+R()*0.15)), 4600);
 </script>
 </body>
 </html>
