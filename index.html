@@ -40,7 +40,7 @@ for(let a=0;a<W;a+=26){
 x.fillStyle='rgba(255,224,170,.95)';x.fillRect(a,Z-9,2,2);
 x.fillStyle='rgba(255,210,150,.15)';x.fillRect(a,Z+4,2,16)}}
 bg();addEventListener('resize',bg);
-const M=1600,px=new Float32Array(M),py=new Float32Array(M),
+const M=1800,px=new Float32Array(M),py=new Float32Array(M),
 vx=new Float32Array(M),vy=new Float32Array(M),lf=new Float32Array(M),
 dc=new Float32Array(M),gv=new Float32Array(M),dr=new Float32Array(M),
 dl=new Float32Array(M),cl=new Uint8Array(M);
@@ -51,18 +51,20 @@ function sp(a,b,u,v,d,c,e,f,t){let i=hd;hd=(hd+1)%M;
 px[i]=a;py[i]=b;vx[i]=u;vy[i]=v;lf[i]=1;dc[i]=d;
 cl[i]=c;gv[i]=e;dr[i]=f;dl[i]=t||0}
 function launch(a,b){rk.push({x:a,s:a,y:Z,t:b,n:0})}
-function boom(a,b){let s=Math.min(W,H)*.0068;
-for(let i=0;i<600;i++){let t=R()*6.283,q=s*(.82+R()*.18);
-sp(a,b,Math.cos(t)*q,Math.sin(t)*q,.0013+R()*.0012,R()*3|0,.007,.978)}
-for(let i=0;i<140;i++){let t=R()*6.283,q=s*(.55+R()*.35);
-sp(a,b,Math.cos(t)*q,Math.sin(t)*q,.0009+R()*.0007,3,.014,.985)}
-for(let k=0;k<12;k++){let t=R()*6.283,r=40+R()*Math.min(W,H)*.19,
-u=a+Math.cos(t)*r,v=b+Math.sin(t)*r,c=4+(R()*4|0),d=12+R()*30;
-for(let i=0;i<34;i++){let t2=R()*6.283,q=(.75+R()*.25)*1.5;
-sp(u,v,Math.cos(t2)*q,Math.sin(t2)*q,.005+R()*.004,c,.005,.972,d)}}}
+function boom(a,b){let s=Math.min(W,H)*.0058;
+for(let i=0;i<950;i++){let t=i/950*6.283+(R()-.5)*.01,
+q=s*(.96+R()*.05);
+sp(a,b,Math.cos(t)*q,Math.sin(t)*q,.0012+R()*.001,R()*3|0,.006,.980)}
+for(let i=0;i<220;i++){let t=R()*6.283,q=s*(.90+R()*.08);
+sp(a,b,Math.cos(t)*q,Math.sin(t)*q,.0009+R()*.0007,3,.012,.986)}
+for(let k=0;k<16;k++){let t=R()*6.283,
+r=R()*Math.min(W,H)*.20,
+u=a+Math.cos(t)*r,v=b+Math.sin(t)*r,c=4+(R()*4|0),d=8+R()*22;
+for(let i=0;i<36;i++){let t2=R()*6.283,q=.55+R()*.75;
+sp(u,v,Math.cos(t2)*q,Math.sin(t2)*q,.006+R()*.005,c,.004,.970,d)}}}
 function fr(){
 g.globalCompositeOperation='destination-out';
-g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,0,W,H);
+g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,0,W,H);
 g.globalCompositeOperation='lighter';g.lineWidth=1.2;
 for(let i=rk.length-1;i>=0;i--){let r=rk[i];r.n++;
 let p=r.n/80,o=r.y;r.x=r.s+Math.sin(p*7)*2;
@@ -81,11 +83,11 @@ for(let i=0;i<M;i++){
 if(lf[i]<=0||dl[i]>0||cl[i]!=c)continue;
 if((lf[i]>.62?2:lf[i]>.3?1:0)!=b)continue;
 if(b==0&&R()>.6)continue;
-g.moveTo(px[i]-vx[i]*2.4,py[i]-vy[i]*2.4);
+g.moveTo(px[i]-vx[i]*6,py[i]-vy[i]*6);
 g.lineTo(px[i],py[i]);any=1}
 if(any)g.stroke()}
 g.globalAlpha=1;requestAnimationFrame(fr)}
 requestAnimationFrame(fr);
-launch(W/2,H*.36);
-setInterval(()=>launch(W*(.32+R()*.36),H*(.28+R()*.15)),4600);
+launch(W/2,H*.38);
+setInterval(()=>launch(W*(.35+R()*.3),H*(.30+R()*.13)),5200);
 </script></body></html>
